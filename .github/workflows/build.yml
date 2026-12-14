@@ -16,6 +16,10 @@ jobs:
           mv AndroidManifest.xml app/src/main/
           mv index.html app/src/main/assets/
           mv app-build.gradle.kts app/build.gradle.kts
+      - name: Buat ikon aplikasi
+        run: |
+          pip install pillow
+          python3 gen_icons.py icon-only.png app/src/main/res
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
