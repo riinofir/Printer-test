@@ -77,6 +77,15 @@ class MainActivity : Activity() {
             val id = pendingPermId ?: return
             pendingPermId = null
             val ok = r.isNotEmpty() && r[0] == PackageManager.PERMISSION_GRANTED
+            if (!ok) {
+                // Dialog izin tidak muncul lagi setelah ditolak: buka pengaturan aplikasi
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null)
+                    )
+                )
+            }
             done(id, ok, if (ok) "ok" else "ditolak")
         }
     }
@@ -108,7 +117,7 @@ class MainActivity : Activity() {
     }
 
     private fun connect(dev: BluetoothDevice): BluetoothSocket {
-        adapter?.cancelDiscovery()
+        try { adapter?.cancelDiscovery() } catch (_: SecurityException) {}
         var s = dev.createRfcommSocketToServiceRecord(SPP)
         try {
             s.connect()
@@ -167,7 +176,7 @@ class MainActivity : Activity() {
                     Thread.sleep(600) // beri waktu printer menyelesaikan buffer
                     done(id, true, "ok")
                 } catch (e: SecurityException) {
-                    done(id, false, "izin Bluetooth belum diberikan")
+                    done(id, false, "izin Bluetooth: " + (e.message ?: "ditolak sistem"))
                 } catch (e: Exception) {
                     done(id, false, "printer tidak terhubung (nyalakan, dekatkan, pastikan sudah dipasangkan)")
                 } finally {
